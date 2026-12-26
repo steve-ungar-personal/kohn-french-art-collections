@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Canonical origin for canonical links, Open Graph URLs, the sitemap and robots.txt.
 // When a custom domain is added, set SITE_URL (or change the fallback below).
-const site = process.env.SITE_URL || 'https://kohn-french-art-collections.vercel.app';
+const site = process.env.SITE_URL || 'https://famous-french-arts.pages.dev';
 
 export default defineConfig({
   site,

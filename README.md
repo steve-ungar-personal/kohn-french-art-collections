@@ -4,10 +4,10 @@ Static website presenting Milton Kohn's hand-illustrated exhibition collection o
 (1961–1969): signed artist's proofs, deluxe proofs, first day covers, maximum cards and covers,
 grouped by the eight frames in which it was originally exhibited.
 
-Built with [Astro](https://astro.build) (static output). Hosted on Vercel. The Vercel project is
-not linked to this GitHub repo; instead `.github/workflows/deploy.yml` runs `vercel deploy --prod`
-on every push to `main` (needs the `VERCEL_TOKEN` repository secret). It can also be run by hand
-from the Actions tab, or from a PC with `npx vercel deploy --prod`.
+Built with [Astro](https://astro.build) (static output). Hosted on Cloudflare Pages
+(free plan, project `famous-french-arts`). `.github/workflows/deploy.yml` builds and uploads `dist/` on
+every push to `main` (needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets).
+It can also be run by hand from the Actions tab.
 
 ## Layout
 

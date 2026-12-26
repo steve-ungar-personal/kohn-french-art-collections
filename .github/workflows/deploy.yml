@@ -1,15 +1,16 @@
-name: Deploy to Vercel
+name: Deploy to Cloudflare Pages
 
-# Deploys main to production with the Vercel CLI, exactly like `vercel deploy --prod`
-# run by hand. The Vercel project stays unconnected to this GitHub repo; this
-# workflow is the only link, using the VERCEL_TOKEN repository secret.
+# Builds the static site and uploads it to Cloudflare Pages (free plan).
+# Static files only: no Functions, so requests are free and unlimited.
+# Repository secrets: CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit)
+# and CLOUDFLARE_ACCOUNT_ID.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 concurrency:
-  group: vercel-production
+  group: cloudflare-production
   cancel-in-progress: false
 
 permissions:
@@ -19,23 +20,30 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      # Team loser-league / project kohn-french-art-collections (IDs, not secrets).
-      VERCEL_ORG_ID: team_83QzLfE9jVzrVmsygkXjbB72
-      VERCEL_PROJECT_ID: prj_8WM5P0SwxjhJWKSzZBMdzmPE6RKy
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          cache: npm
 
-      - name: Check for token
+      - name: Check for secrets
         run: |
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::error::Add a VERCEL_TOKEN repository secret (Settings > Secrets and variables > Actions)."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (Settings > Secrets and variables > Actions)."
             exit 1
           fi
 
+      - run: npm ci
+      - run: npm run build
+
+      # Fails harmlessly once the project exists; a real problem shows up in the deploy step.
+      - name: Create the Pages project on first run
+        continue-on-error: true
+        run: npx --yes wrangler@4 pages project create famous-french-arts --production-branch=main
+
       - name: Deploy to production
-        run: npx --yes vercel@65.14.0 deploy --prod --yes --token="$VERCEL_TOKEN"
+        run: npx --yes wrangler@4 pages deploy dist --project-name=famous-french-arts --branch=main
